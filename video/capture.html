@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Model Hub capture</title>
+  <div id="root"></div>
+  <script type="module">
+    import { initial } from "../src/studio.ts";
+    initial.apple = true;
+    initial.config.hotkey = "AltRight";
+    initial.health = {
+      models: { kokoro: { state: "installed", bytes: 327116001 } },
+      free: 68100000000,
+      rss: 811000000,
+      device: "mlx",
+      model_id: "kokoro",
+      loading: null,
+    };
+    await import("../src/main.tsx");
+  </script>
+</html>

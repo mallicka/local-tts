@@ -1,5 +1,7 @@
 # TTS Studio
 
+[Visit the website](https://mallicka.github.io/local-tts/) · [Watch the 27-second demo](https://mallicka.github.io/local-tts/#demo) · [Website and video guide](DOCS/website.md)
+
 A tray-based desktop reader for macOS and Windows. Highlight text in another app and tap a global shortcut to read it. Tap again to stop. The Model Hub manages local voices. Cloud reading is opt-in.
 
 ## Documentation

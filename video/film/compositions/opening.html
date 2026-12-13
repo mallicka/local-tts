@@ -1,0 +1,25 @@
+<template>
+<style>
+@font-face{font-family:Inter;src:url('assets/fonts/inter.woff2') format('woff2');font-weight:100 900}
+#root{position:absolute;inset:0;overflow:hidden;background:#101616;font-family:Inter,sans-serif;color:#f8f9f4;display:flex;align-items:center;justify-content:center;flex-direction:column;letter-spacing:-.05em}
+#root *{box-sizing:border-box;margin:0}
+#root{background:#f8f9f4;color:#101616}
+#op-copy{font-size:158px;font-weight:670;line-height:1.05;letter-spacing:-.078em;position:relative;text-align:center}
+#op-copy span{position:relative;display:inline-block}
+#op-copy b{position:absolute;inset:4px -16px -5px;background:#61eaca;transform-origin:left}
+#op-logo{width:96px;position:absolute;top:150px}
+#op-bars{position:absolute;bottom:120px;display:flex;align-items:center;height:120px;gap:13px}
+#op-bars i{height:82px;width:11px;border-radius:8px;background:#12856e}
+</style>
+<div id="root" data-composition-id="opening" data-width="1920" data-height="1080">
+<img id="op-logo" alt="" src="assets/icon.svg">
+<div id="op-copy">Hear what you<br><span><b id="op-mark"></b><span>highlight.</span></span></div>
+<div id="op-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+tl.fromTo("#op-mark",{scaleX:0},{scaleX:1,duration:.65,ease:"power3.inOut"},.42)
+.fromTo("#op-copy",{scale:.95},{scale:1.04,duration:3.5,ease:"sine.inOut"},0)
+.fromTo("#op-bars i",{scaleY:.14},{scaleY:i=>.2+Math.abs(Math.cos(i*3.7))*.95,duration:.28,stagger:.03,yoyo:true,repeat:10,ease:"sine.inOut"},0);
+window.__timelines["opening"]=tl;
+</script></template>

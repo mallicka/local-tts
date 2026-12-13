@@ -1,0 +1,21 @@
+<template>
+<style>
+@font-face{font-family:Inter;src:url('assets/fonts/inter.woff2') format('woff2');font-weight:100 900}
+#root{position:absolute;inset:0;overflow:hidden;background:#101616;font-family:Inter,sans-serif;color:#f8f9f4;display:flex;align-items:center;justify-content:center;flex-direction:column;letter-spacing:-.05em}
+#root *{box-sizing:border-box;margin:0}
+#root{background:#152725}
+#lib-shell{position:absolute;top:94px;left:310px;width:1300px;border-radius:30px;overflow:hidden;border:2px solid #42534f;transform-origin:30% 22%;box-shadow:0 50px 92px #03191480}
+#lib-img{width:100%;display:block}
+#lib-ring{position:absolute;left:22.9%;top:11.5%;width:31%;height:18.7%;border:2px solid #61eaca;border-radius:15px}
+</style>
+<div id="root" data-composition-id="library" data-width="1920" data-height="1080">
+<div id="lib-shell" data-layout-allow-overflow><img id="lib-img" src="assets/hub.webp" alt="Model Hub"><div id="lib-ring"></div></div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+tl.fromTo("#lib-shell",{y:105,scale:.94},{y:0,scale:1,duration:.62,ease:"power3.out"},0)
+.to("#lib-shell",{scale:2.12,x:63,y:153,duration:1.18,ease:"power3.inOut"},1.15)
+.fromTo("#lib-ring",{opacity:0,scale:1.08},{opacity:1,scale:1,duration:.45,ease:"power2.out"},2.32)
+.to("#lib-ring",{opacity:0,duration:.42},3.52);
+window.__timelines["library"]=tl;
+</script></template>

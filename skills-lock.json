@@ -1,5 +1,19 @@
 {
   "skills": {
+    "hyperframes": {
+      "commit": "dc5487b2a07862014449aefdb522854a416e2235",
+      "computedHash": "4538fb1f9dd34f7be278395b956562f699a58fea7f67bfe5ee5da1653741f8bd",
+      "skillPath": "skills/hyperframes/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "hyperframes-cli": {
+      "commit": "dc5487b2a07862014449aefdb522854a416e2235",
+      "computedHash": "2746c9df77fcba4d67f24a2eab498b4a82f928d06fa137c33bab7feb81d95891",
+      "skillPath": "skills/hyperframes-cli/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
     "openspec-apply-change": {
       "commit": "77b57c4913873a0f8cab7db45116038dc18a27f0",
       "computedHash": "0a0307e447211b8c9e30aab39f7521ddc14c68458ee84982d84cc28f15bf920d",

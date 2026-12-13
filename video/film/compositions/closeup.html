@@ -1,0 +1,20 @@
+<template>
+<style>
+@font-face{font-family:Inter;src:url('assets/fonts/inter.woff2') format('woff2');font-weight:100 900}
+#root{position:absolute;inset:0;overflow:hidden;background:#101616;font-family:Inter,sans-serif;color:#f8f9f4;display:flex;align-items:center;justify-content:center;flex-direction:column;letter-spacing:-.05em}
+#root *{box-sizing:border-box;margin:0}
+#cl-icon{width:198px}
+#cl-title{font-size:154px;letter-spacing:-.081em;font-weight:640;padding:40px 0 20px}
+#cl-sub{font-size:55px;letter-spacing:-.04em;color:#61eaca}
+#cl-url{position:absolute;bottom:147px;color:#bdcfcb;font-size:34px;letter-spacing:-.015em}
+</style>
+<div id="root" data-composition-id="closeup" data-width="1920" data-height="1080">
+<img id="cl-icon" alt="" src="assets/icon.svg"><div id="cl-title">TTS Studio</div><div id="cl-sub">macOS &amp; Windows</div><div id="cl-url">mallicka.github.io/local-tts</div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+tl.fromTo("#cl-icon",{scale:.65,y:78},{scale:1,y:0,duration:.6,ease:"back.out(1.4)"},0)
+.fromTo("#cl-title,#cl-sub,#cl-url",{opacity:0,y:48},{opacity:1,y:0,stagger:.15,duration:.6,ease:"power3.out"},.18)
+.to("#cl-icon",{scale:1.07,duration:3.2,ease:"sine.inOut"},.8);
+window.__timelines["closeup"]=tl;
+</script></template>

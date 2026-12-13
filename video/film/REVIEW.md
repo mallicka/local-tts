@@ -1,0 +1,3 @@
+# Launch cut review
+
+The HyperFrames check sampled 27 seconds with zero lint, runtime or layout errors. Reviewed all six beats and their boundaries. The first pass exposed a clipped crest, a tight focus ring around the loaded model and a speed control that stayed at 1×. Expanded the wave viewBox, inset the model focus and captured the actual React slider from 1× to 1.25×. The repeat check and phone sheet show the selection, playback and slider change. The article and shortcut overlay illustrate the action. The app screen captures use sample state. This edit condenses setup and inference time. The web player supplies optional English captions.

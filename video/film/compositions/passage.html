@@ -1,0 +1,35 @@
+<template>
+<style>
+@font-face{font-family:Inter;src:url('assets/fonts/inter.woff2') format('woff2');font-weight:100 900}
+#root{position:absolute;inset:0;overflow:hidden;background:#101616;font-family:Inter,sans-serif;color:#f8f9f4;display:flex;align-items:center;justify-content:center;flex-direction:column;letter-spacing:-.05em}
+#root *{box-sizing:border-box;margin:0}
+#root{background:#f8f9f4;color:#101616}
+#pa-label{position:absolute;top:202px;font-size:32px;letter-spacing:.18em;color:#116c5d;font-weight:640}
+#pa-copy{position:absolute;top:330px;font-size:90px;line-height:1.32;letter-spacing:-.054em;text-align:center;font-weight:530}
+#pa-copy span{position:relative;display:inline-block}
+#pa-copy b{position:absolute;inset:4px -10px;background:#83f1d5;transform-origin:left}
+#pa-keys,#pa-player{display:flex;gap:32px;align-items:center;position:absolute;top:720px;font-size:40px;font-weight:550}
+#pa-keys kbd{font:inherit;background:white;box-shadow:0 7px 0 #bdc7c3;border:2px solid #bdc7c3;padding:22px 36px;border-radius:19px}
+#pa-player{top:694px;background:#11171a;color:white;padding:28px 40px;border-radius:100px;width:746px;justify-content:space-between}
+#pa-player span{display:flex;gap:8px;align-items:center;height:65px}
+#pa-player i{width:9px;height:56px;background:#61eaca;border-radius:8px}
+#pa-player small{color:#61eaca}
+#pa-player em{border:24px solid #30413f;background:#fff;width:76px;height:76px;border-radius:50%}
+</style>
+<div id="root" data-composition-id="passage" data-width="1920" data-height="1080">
+<div id="pa-label">FIELD NOTES &nbsp; / &nbsp; THE COAST</div>
+<div id="pa-copy"><span><b id="pa-top"></b><span>Just before sunrise, the ocean</span></span><br><span><b id="pa-bottom"></b><span>turns the color of sea glass.</span></span></div>
+<div id="pa-keys"><kbd>Right Option</kbd> or <kbd>Right Ctrl</kbd></div>
+<div id="pa-player"><span><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Kokoro-82M <small>1×</small><em></em></div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+tl.fromTo("#pa-top,#pa-bottom",{scaleX:0},{scaleX:1,stagger:.42,duration:.5,ease:"power1.inOut"},.65)
+.fromTo("#pa-keys",{opacity:0,y:45},{opacity:1,y:0,duration:.38},1.48)
+.to("#pa-keys kbd",{scale:.93,y:7,repeat:1,yoyo:true,duration:.14},2.66)
+.to("#pa-keys",{opacity:0,y:30,duration:.22},3.04)
+.fromTo("#pa-player",{y:70,opacity:0,scale:.93},{y:0,opacity:1,scale:1,duration:.4,ease:"power3.out"},3.35)
+.fromTo("#pa-player i",{scaleY:.14},{scaleY:i=>.5+Math.abs(Math.sin(i*2.7)),duration:.18,stagger:.046,yoyo:true,repeat:22},3.65)
+.to("#pa-player i",{scaleY:.14,duration:.22},8.02);
+window.__timelines["passage"]=tl;
+</script></template>

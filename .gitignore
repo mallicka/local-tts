@@ -51,3 +51,13 @@ coverage/
 *.pt
 *.pth
 *.part
+/video/line*.wav
+
+/video/film/.hyperframes/
+/video/film/renders/
+/video/film/out/
+/video/mix.wav
+/video/sample.wav
+
+/video/film/.thumbnails/
+/video/film/.waveform-cache/

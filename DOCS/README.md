@@ -26,6 +26,8 @@
 
 ## Engineering references
 
+- [Website and launch video](website.md) covers GitHub Pages, HyperFrames and how to switch to signed downloads.
+
 - [Development and troubleshooting](development.md) covers prerequisites, local commands and runtime state.
 - [Architecture and contracts](architecture.md) covers Tauri, IPC, downloads, inference, audio, credentials and failure handling.
 - [Adding a model](adding-models.md) walks through a catalog variant and a new engine.
