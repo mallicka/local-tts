@@ -1,0 +1,40 @@
+[package]
+name = "tts-studio"
+version = "0.1.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "macos-private-api"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+serde = {version="1",features= ["derive"] }
+serde_json = "1"
+reqwest = { version="0.12",features= ["stream", "json", "blocking"] }
+tokio = { version="1", features= ["time", "macros", "sync", "rt-multi-thread"] }
+tokio-util = "0.7"
+uuid = {version="1",features= ["v4"] }
+dirs = "6"
+keyring = {version="3",features= ["apple-native", "windows-native"] }
+arboard = "3"
+enigo = "0.3"
+rodio = {version="0.20",default-features=false,features= ["wav", "mp3"] }
+symphonia = {version="0.5",default-features=false,features= ["mp3"] }
+base64 = "0.22"
+sha2 = "0.10"
+flate2 = "1"
+tar = "0.4"
+zip = {version="4",default-features=false,features= ["deflate"] }
+tempfile = "3"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+[target.'cfg(target_os="macos")'.dependencies]
+objc2-app-kit = { version = "0.3", features= ["NSPasteboard", "NSPasteboardItem"] }
+objc2-foundation = "0.3"
+objc2 = "0.6"
+[target.'cfg(windows)'.dependencies]
+windows-sys = {version="0.61",features= ["Win32_UI_Input_KeyboardAndMouse", "Win32_System_JobObjects", "Win32_Security", "Win32_System_Threading", "Win32_System_DataExchange", "Win32_System_Memory"] }

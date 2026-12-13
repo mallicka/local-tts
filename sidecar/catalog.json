@@ -1,0 +1,253 @@
+[
+  {
+    "id": "kokoro",
+    "adapter": "kokoro",
+    "name": "Kokoro-82M",
+    "author": "Hexgrad",
+    "tag": "Lightweight",
+    "languages": [
+      "English",
+      "Japanese",
+      "French",
+      "Italian",
+      "Spanish",
+      "Portuguese",
+      "Hindi",
+      "Chinese"
+    ],
+    "voices": [
+      "af_heart",
+      "af_bella",
+      "am_adam",
+      "bf_emma",
+      "jf_alpha",
+      "ff_siwis",
+      "if_sara",
+      "ef_dora",
+      "pf_dora",
+      "hf_alpha",
+      "zf_xiaobei"
+    ],
+    "torch": {
+      "repo": "hexgrad/Kokoro-82M",
+      "size": "330 MB",
+      "files": ["config.json", "kokoro-v1_0.pth", "voices/*.pt"]
+    },
+    "mlx": {
+      "repo": "mlx-community/Kokoro-82M-bf16",
+      "size": "355 MB",
+      "files": ["config.json", "*.safetensors"]
+    }
+  },
+  {
+    "id": "chatterbox",
+    "adapter": "chatterbox",
+    "name": "Chatterbox Multilingual",
+    "author": "Resemble AI",
+    "tag": "Voice cloning",
+    "clone": true,
+    "languages": [
+      "English",
+      "Arabic",
+      "Japanese",
+      "French",
+      "Italian",
+      "Chinese",
+      "Danish",
+      "Dutch",
+      "Finnish",
+      "German",
+      "Greek",
+      "Hebrew",
+      "Hindi",
+      "Korean",
+      "Malay",
+      "Norwegian",
+      "Polish",
+      "Portuguese",
+      "Russian",
+      "Spanish",
+      "Swahili",
+      "Swedish",
+      "Turkish"
+    ],
+    "voices": [
+      "en",
+      "ar",
+      "ja",
+      "fr",
+      "it",
+      "zh",
+      "da",
+      "nl",
+      "fi",
+      "de",
+      "el",
+      "he",
+      "hi",
+      "ko",
+      "ms",
+      "no",
+      "pl",
+      "pt",
+      "ru",
+      "es",
+      "sw",
+      "sv",
+      "tr"
+    ],
+    "torch": {
+      "repo": "ResembleAI/chatterbox",
+      "size": "2.2 GB",
+      "files": [
+        "ve.pt",
+        "t3_mtl23ls_v2.safetensors",
+        "s3gen.pt",
+        "grapheme_mtl_merged_expanded_v1.json",
+        "conds.pt",
+        "Cangjie5_TC.json"
+      ]
+    },
+    "mlx": {
+      "repo": "mlx-community/chatterbox-multilingual-v3",
+      "extras": [
+        {
+          "repo": "mlx-community/chatterbox-fp16",
+          "files": ["conds.safetensors"]
+        }
+      ],
+      "size": "1.2 GB"
+    }
+  },
+  {
+    "id": "qwen06",
+    "adapter": "qwen3",
+    "name": "Qwen3-TTS 0.6B",
+    "author": "Qwen",
+    "tag": "Low latency",
+    "languages": [
+      "English",
+      "Chinese",
+      "Japanese",
+      "French",
+      "Italian",
+      "German",
+      "Korean",
+      "Portuguese",
+      "Russian",
+      "Spanish"
+    ],
+    "voices": [
+      "Vivian",
+      "Serena",
+      "Dylan",
+      "Eric",
+      "Ryan",
+      "Aiden",
+      "Ono_Anna",
+      "Sohee",
+      "Uncle_Fu"
+    ],
+    "torch": {
+      "repo": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "size": "1.8 GB"
+    },
+    "mlx": {
+      "repo": "mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-4bit",
+      "size": "1.1 GB"
+    }
+  },
+  {
+    "id": "qwen17",
+    "adapter": "qwen3",
+    "name": "Qwen3-TTS 1.7B",
+    "author": "Qwen",
+    "tag": "Low latency",
+    "languages": [
+      "English",
+      "Chinese",
+      "Japanese",
+      "French",
+      "Italian",
+      "German",
+      "Korean",
+      "Portuguese",
+      "Russian",
+      "Spanish"
+    ],
+    "voices": [
+      "Vivian",
+      "Serena",
+      "Dylan",
+      "Eric",
+      "Ryan",
+      "Aiden",
+      "Ono_Anna",
+      "Sohee",
+      "Uncle_Fu"
+    ],
+    "torch": {
+      "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+      "size": "4.5 GB"
+    },
+    "mlx": {
+      "repo": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-4bit",
+      "size": "1.8 GB"
+    }
+  },
+  {
+    "id": "fish-s1",
+    "adapter": "fish",
+    "name": "Fish Speech S1-Mini",
+    "author": "Fish Audio",
+    "tag": "Gated",
+    "gated": true,
+    "languages": [
+      "English",
+      "Arabic",
+      "Japanese",
+      "French",
+      "Italian",
+      "Chinese",
+      "German",
+      "Spanish",
+      "Korean",
+      "Dutch",
+      "Russian",
+      "Polish",
+      "Portuguese"
+    ],
+    "voices": ["default"],
+    "torch": { "repo": "fishaudio/s1-mini", "size": "3.6 GB" }
+  },
+  {
+    "id": "fish-s2",
+    "adapter": "fish",
+    "name": "Fish Speech S2-Pro",
+    "author": "Fish Audio",
+    "tag": "Multilingual",
+    "languages": [
+      "English",
+      "Arabic",
+      "Urdu",
+      "Japanese",
+      "French",
+      "Italian",
+      "Chinese",
+      "German",
+      "Spanish",
+      "Korean",
+      "Dutch",
+      "Russian",
+      "Polish",
+      "Portuguese"
+    ],
+    "voices": ["default"],
+    "torch": {
+      "engine": "torch-s2",
+      "repo": "fishaudio/s2-pro",
+      "size": "10 GB"
+    },
+    "mlx": { "repo": "mlx-community/fish-audio-s2-pro-8bit", "size": "5 GB" }
+  }
+]
