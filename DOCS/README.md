@@ -1,6 +1,6 @@
 # TTS Studio documentation
 
-**Start here if you own the release.** The repository is called `local-tts`. The app name is **TTS Studio**, the Rust binary is `tts-studio`, and the current bundle ID is `studio.tts.reader`. Confirm ownership and name availability before registering permanent identities. The code currently declares version 1.0.0.
+**Start here if you own the release.** The repository is called `local-tts`. The app name is **TTS Studio**, the Rust binary is `tts-studio`, and the current bundle ID is `studio.tts.reader`. Confirm ownership and name availability before registering permanent identities. The code currently declares version 1.1.0.
 
 ## Choose the distribution channel first
 

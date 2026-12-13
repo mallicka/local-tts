@@ -35,7 +35,7 @@ Collect cold setup time, warm time to first audible sample, stop latency, reside
 
 ## Direct downloads via GitHub Releases
 
-The [v1.0.0 release](https://github.com/mallicka/local-tts/releases/tag/v1.0.0) provides a locally signed Apple Silicon test build. It lacks Developer ID signing and notarization. Keep the website source-only until the production artifacts pass verification.
+The [v1.1.0 release](https://github.com/mallicka/local-tts/releases/tag/v1.1.0) provides a locally signed Apple Silicon test build. It lacks Developer ID signing and notarization. Keep the website source-only until the production artifacts pass verification.
 
 For future releases, run these commands from a reviewed, authorized release commit. Replace the version and filenames with the final approved outputs. Include only direct-distribution artifacts. Never upload Apple Store PKGs, signing keys, provisioning profiles, raw setup logs, customer examples or unsigned test installers.
 

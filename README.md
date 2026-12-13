@@ -4,7 +4,7 @@
 
 A tray-based desktop reader for macOS and Windows. Highlight text in another app and tap a global shortcut to read it. Tap again to stop. The Model Hub manages local voices. Cloud reading is opt-in.
 
-The [v1.0.0 GitHub release](https://github.com/mallicka/local-tts/releases/tag/v1.0.0) includes an Apple Silicon test build with a local ad hoc signature. It lacks Apple Developer ID signing and notarization, so macOS may block it. Windows and Intel Mac users can build from source.
+The [v1.1.0 GitHub release](https://github.com/mallicka/local-tts/releases/tag/v1.1.0) includes an Apple Silicon test build with a local ad hoc signature. It lacks Apple Developer ID signing and notarization, so macOS may block it. Windows and Intel Mac users can build from source.
 
 ## Documentation
 
