@@ -35,6 +35,7 @@ React never needs a sidecar port or a stored API secret. The settings form sends
 | [lib.rs](../src-tauri/src/lib.rs), [models.rs](../src-tauri/src/models.rs) | Managed state, menu, lifecycle, commands, persistence and vault integration |
 | [sidecar.rs](../src-tauri/src/sidecar.rs) | Verified uv bootstrap, setup updates, resource discovery, loopback service, child supervision |
 | [hotkey.rs](../src-tauri/src/hotkey.rs), [clipboard.rs](../src-tauri/src/clipboard.rs) | Standard shortcuts, right-side modifier detection, clipboard backup, synthesized Copy and restoration |
+| [Permissions.tsx](../src/components/Permissions.tsx), [permissions.rs](../src-tauri/src/permissions.rs) | Effective permission checks, fixed system settings destinations, running app location and controlled restart. Only the main window can invoke these actions. |
 | [audio.rs](../src-tauri/src/audio.rs) | Provider request formats, cancellation, streaming WAV and MP3 decoding, output and overlay |
 | [server.py](../sidecar/server.py), [library.py](../sidecar/library.py) | Authenticated routes, path validation, transfer state and disk accounting |
 | [runtime.py](../sidecar/runtime.py), [worker.py](../sidecar/worker.py) | Exclusive worker, subprocess protocol, lazy dependencies, generation and cleanup |

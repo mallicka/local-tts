@@ -1,6 +1,8 @@
 use crate::Result;
-use enigo::{Direction, Enigo, Key, Keyboard, Settings};
+mod keys;
+use enigo::{Enigo, Keyboard, Settings};
 use std::{thread, time::Duration};
+use tokio_util::sync::CancellationToken;
 
 #[cfg(target_os = "macos")]
 mod platform {
@@ -8,6 +10,24 @@ mod platform {
     use objc2::{rc::Retained, runtime::ProtocolObject};
     use objc2_app_kit::{NSPasteboard, NSPasteboardItem, NSPasteboardWriting};
     use objc2_foundation::NSArray;
+
+    pub async fn copy_key(app: &tauri::AppHandle) -> Result<u16> {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        app.run_on_main_thread(move || {
+            let _ = tx.send(
+                crate::permissions::require_copy_access().and_then(|_| keys::resolve_copy_key()),
+            );
+        })
+        .map_err(|e| e.to_string())?;
+        rx.await.map_err(|_| "Keyboard layout lookup interrupted")?
+    }
+
+    #[test]
+    fn off_main_layout_lookup_returns_an_error_instead_of_trapping() {
+        let result = thread::spawn(keys::resolve_copy_key).join().unwrap();
+        assert!(result.unwrap_err().contains("main thread"));
+    }
+
     pub struct Backup(Vec<Retained<ProtocolObject<dyn NSPasteboardWriting>>>);
     pub fn sequence() -> isize {
         NSPasteboard::generalPasteboard().changeCount()
@@ -47,6 +67,10 @@ mod platform {
     use super::*;
     use std::ptr::null_mut;
     use windows_sys::Win32::System::{DataExchange::*, Memory::*};
+
+    pub async fn copy_key(_: &tauri::AppHandle) -> Result<u16> {
+        Ok(0x43) // VK_C
+    }
     struct Open;
     impl Open {
         fn new(owner: isize) -> Result<Self> {
@@ -130,47 +154,184 @@ mod platform {
         }
     }
 }
-#[cfg(any(target_os = "macos", windows))]
-pub fn selection(app: &tauri::AppHandle) -> Result<String> {
-    let mut keyboard = Enigo::new(&Settings::default()).map_err(|e| e.to_string())?;
-    let mut clipboard = arboard::Clipboard::new().map_err(|e| e.to_string())?;
-    let backup = platform::Backup::take(app)?;
-    let before = platform::sequence();
-    let modifier = if cfg!(target_os = "macos") {
-        Key::Meta
-    } else {
-        Key::Control
-    };
-    keyboard
-        .key(modifier, Direction::Press)
-        .map_err(|e| e.to_string())?;
-    let key = if cfg!(windows) {
-        Key::Other(0x43)
-    } else {
-        Key::Unicode('c')
-    };
-    let sent = keyboard.key(key, Direction::Click);
-    let released = keyboard.key(modifier, Direction::Release);
+
+fn read_copy<T: Eq>(
+    before: T,
+    mut sequence: impl FnMut() -> T,
+    read: impl FnOnce() -> Result<String>,
+    restore: impl FnOnce() -> Result<()>,
+) -> Result<String> {
     thread::sleep(Duration::from_millis(80));
-    for _ in 0..12 {
-        if platform::sequence() != before {
-            break;
+    for attempt in 0..=12 {
+        let changed = sequence();
+        if changed != before {
+            let text = read();
+            if sequence() != changed {
+                return Err(
+                    "Clipboard changed during capture. Select the text and try again.".into(),
+                );
+            }
+            restore()?;
+            return text;
         }
-        thread::sleep(Duration::from_millis(15))
+        if attempt != 12 {
+            thread::sleep(Duration::from_millis(15));
+        }
     }
-    if platform::sequence() == before {
-        return Err("No selection copied. Select text and check Accessibility permissions.".into());
-    }
-    let changed = platform::sequence();
-    let text = clipboard.get_text();
-    drop(clipboard);
-    if platform::sequence() == changed {
-        backup.restore()?;
-    }
-    sent.and(released).map_err(|e| e.to_string())?;
-    text.map_err(|_| "Select some text first".into())
+    Err("No selection copied. Select text and check that Copy works in the source app.".into())
+}
+
+#[cfg(any(target_os = "macos", windows))]
+pub async fn selection(app: &tauri::AppHandle, cancel: CancellationToken) -> Result<String> {
+    let code = platform::copy_key(app).await?;
+    let app = app.clone();
+    tokio::task::spawn_blocking(move || {
+        // Stopping playback drops the async request but cannot abort an in-flight
+        // clipboard restore. Never let the next read race that restore.
+        static CAPTURE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        let _capture = CAPTURE
+            .lock()
+            .map_err(|_| "Clipboard capture interrupted")?;
+        crate::hotkey::wait_release()?;
+        if cancel.is_cancelled() {
+            return Err("Cancelled".into());
+        }
+        let mut keyboard = Enigo::new(&Settings {
+            open_prompt_to_get_permissions: false,
+            ..Settings::default()
+        })
+        .map_err(|e| match e {
+            #[cfg(target_os = "macos")]
+            enigo::NewConError::NoPermission => crate::permissions::COPY_DENIED.to_owned(),
+            _ => e.to_string(),
+        })?;
+        let mut clipboard = arboard::Clipboard::new().map_err(|e| e.to_string())?;
+        let before = platform::sequence();
+        let backup = platform::Backup::take(&app)?;
+        if cancel.is_cancelled() || platform::sequence() != before {
+            return Err("Selection capture interrupted. Try again.".into());
+        }
+        let sent = keys::send_copy(code, |key, direction| {
+            keyboard.key(key, direction).map_err(|e| e.to_string())
+        });
+        let text = read_copy(
+            before,
+            platform::sequence,
+            move || {
+                clipboard
+                    .get_text()
+                    .map_err(|_| "Select some text first".into())
+            },
+            || backup.restore(),
+        );
+        sent.and(text)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 #[cfg(not(any(target_os = "macos", windows)))]
-pub fn selection(_app: &tauri::AppHandle) -> Result<String> {
+pub async fn selection(_app: &tauri::AppHandle, _cancel: CancellationToken) -> Result<String> {
     Err("Selection capture requires macOS or Windows".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{keys::send_copy, read_copy};
+    use enigo::{Direction, Key};
+    #[test]
+    fn native_copy_releases_modifier_on_click_failure() {
+        let (modifier, code) = if cfg!(target_os = "macos") {
+            (Key::Meta, 8)
+        } else {
+            (Key::Control, 0x43)
+        };
+        for failure in [None, Some(0), Some(1), Some(2)] {
+            let mut calls = Vec::new();
+            let result = send_copy(code, |key, direction| {
+                calls.push((key, direction));
+                if failure == Some(calls.len() - 1) {
+                    return Err("input denied".into());
+                }
+                Ok(())
+            });
+            assert_eq!(result.is_err(), failure.is_some());
+            let expected = [
+                (modifier, Direction::Press),
+                (Key::Other(code.into()), Direction::Click),
+                (modifier, Direction::Release),
+            ];
+            let count = if failure == Some(0) { 1 } else { 3 };
+            assert_eq!(calls, expected[..count]);
+        }
+    }
+
+    #[test]
+    fn delayed_copy_preserves_text_and_restores_once() {
+        for text in [
+            "Main daftar se kaam karta hoon. Aap kya karte hain?",
+            "میں دفتر سے کام کرتا ہوں۔ آپ کیا کرتے ہیں؟",
+            "English — 日本語\n👩🏽‍💻",
+        ] {
+            let mut changes = [4, 4, 5, 5].into_iter();
+            let mut restored = false;
+            let captured = read_copy(
+                4,
+                || changes.next().unwrap(),
+                || Ok(text.into()),
+                || {
+                    restored = true;
+                    Ok(())
+                },
+            )
+            .unwrap();
+            assert_eq!(captured, text);
+            assert!(restored);
+        }
+    }
+
+    #[test]
+    fn unchanged_clipboard_never_reads_stale_text_or_restores() {
+        let result = read_copy(
+            5,
+            || 5,
+            || panic!("stale read"),
+            || panic!("unnecessary write"),
+        );
+        assert!(result.unwrap_err().contains("No selection"));
+    }
+
+    #[test]
+    fn concurrent_copy_is_not_spoken_or_overwritten() {
+        let mut changes = [6, 7].into_iter();
+        let result = read_copy(
+            5,
+            || changes.next().unwrap(),
+            || Ok("other copy".into()),
+            || panic!("overwrite"),
+        );
+        assert!(result.unwrap_err().contains("changed"));
+    }
+
+    #[test]
+    fn non_text_is_restored_and_restore_failure_is_visible() {
+        let mut restored = false;
+        let result = read_copy(
+            1,
+            || 2,
+            || Err("not text".into()),
+            || {
+                restored = true;
+                Ok(())
+            },
+        );
+        assert_eq!(result.unwrap_err(), "not text");
+        assert!(restored);
+        let result = read_copy(
+            1,
+            || 2,
+            || Ok("text".into()),
+            || Err("restore failed".into()),
+        );
+        assert_eq!(result.unwrap_err(), "restore failed");
+    }
 }

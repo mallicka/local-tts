@@ -10,6 +10,7 @@ import {
   Cpu,
   LoaderCircle,
   Square,
+  Settings,
 } from "lucide-react";
 import {
   command,
@@ -24,11 +25,13 @@ import {
 import { AudioSettings } from "./components/AudioSettings";
 import { CloudSettings } from "./components/CloudSettings";
 import { ModelHub } from "./components/ModelHub";
+import { Permissions } from "./components/Permissions";
 
-const pages = ["Model Hub", "Cloud APIs", "Shortcuts & Audio"];
+const pages = ["Model Hub", "Cloud APIs", "Shortcuts & Audio", "Settings"];
 export default function App() {
   const [page, navigate] = useState(0),
     [data, set] = useState(initial),
+    [denied, setDenied] = useState(0),
     [error, notify] = useState("");
   useEffect(() => {
     document.querySelector("main")?.scrollTo(0, 0);
@@ -79,6 +82,13 @@ export default function App() {
       subscribe("playback", refresh),
       subscribe("setup-progress", refresh),
       subscribe("settings", () => navigate(2)),
+      subscribe("permissions", () => navigate(3)),
+      subscribe("copy-denied", () => {
+        notify("");
+        setDenied((count) => count + 1);
+        navigate(3);
+        document.querySelector("main")?.scrollTo(0, 0);
+      }),
       subscribe<string>("problem", notify),
     ];
     return () => {
@@ -99,7 +109,7 @@ export default function App() {
           TTS Studio
         </div>
         <nav>
-          {[Boxes, Cloud, Keyboard].map((Icon, i) => (
+          {[Boxes, Cloud, Keyboard, Settings].map((Icon, i) => (
             <button
               key={i}
               aria-current={page === i ? "page" : undefined}
@@ -183,7 +193,7 @@ export default function App() {
               {setup.message}
             </div>
           )}
-          {data.shortcut_error && (
+          {data.shortcut_error && page !== 3 && (
             <div className="warn">{data.shortcut_error}</div>
           )}
           {page === 0 ? (
@@ -191,13 +201,24 @@ export default function App() {
               data={data}
               save={save}
               run={run}
-              settings={() => navigate(2)}
+              settings={() => navigate(c.selection_enabled ? 2 : 3)}
               error={error}
             />
           ) : page === 1 ? (
             <CloudSettings config={c} save={save} />
+          ) : page === 2 ? (
+            <AudioSettings
+              config={c}
+              save={save}
+              permissions={() => navigate(3)}
+            />
           ) : (
-            <AudioSettings config={c} save={save} />
+            <Permissions
+              data={data}
+              save={save}
+              denied={denied}
+              shortcuts={() => navigate(2)}
+            />
           )}
         </div>
       </main>

@@ -1,0 +1,276 @@
+.permissions {
+  display: grid;
+  gap: 18px;
+  max-width: 900px;
+}
+.permissions .panel {
+  gap: 0;
+}
+.perm-between,
+.permission-link,
+.perm-link,
+.perm-heading,
+.perm-chip,
+.perm-caption,
+.app-location,
+.perm-confirm,
+.perm-guide summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.perm-between,
+.permission-link,
+.app-location {
+  justify-content: space-between;
+  gap: 16px;
+}
+.perm-between > div,
+.perm-row > div {
+  min-width: 0;
+}
+.permissions h3 {
+  font-size: 14px;
+  font-weight: 590;
+  letter-spacing: -0.2px;
+}
+.permissions p {
+  font-size: 13px;
+  line-height: 1.52;
+  color: var(--text);
+  margin-top: 4px;
+}
+.permissions .perm-message {
+  margin-top: 14px;
+  color: #ffce95;
+}
+.perm-link,
+.permission-link button {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 530;
+  min-height: 32px;
+  white-space: nowrap;
+}
+.perm-link:enabled:hover,
+.permission-link button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.perm-link svg.lucide,
+.permissions button svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+.perm-toggle {
+  padding: 17px 0 21px;
+}
+.perm-toggle .toggle {
+  height: 42px;
+  width: 48px;
+  flex-shrink: 0;
+}
+.perm-toggle .toggle i {
+  width: 40px;
+  height: 23px;
+}
+.perm-toggle .toggle i:after {
+  width: 17px;
+  height: 17px;
+}
+.perm-toggle .toggle[aria-checked="true"] i:after {
+  transform: translateX(17px);
+}
+.perm-toggle .toggle[aria-checked="false"] {
+  background: none;
+}
+.perm-caption {
+  border-top: 1px solid var(--line);
+  padding: 21px 0 4px;
+  font-weight: 590;
+  letter-spacing: -0.2px;
+}
+.perm-caption span {
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+.perm-row {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+}
+.perm-row + .perm-row {
+  border-top: 1px solid var(--line);
+}
+.perm-icon {
+  display: grid;
+  place-items: center;
+  background: #212831;
+  border: 1px solid #2b343d;
+  border-radius: 11px;
+  width: 40px;
+  height: 40px;
+  color: #bdd0e2;
+}
+.perm-icon svg.lucide {
+  width: 21px;
+  height: 21px;
+}
+.perm-row .secondary {
+  justify-content: center;
+  min-width: 108px;
+}
+.perm-row .primary,
+.perm-row .secondary {
+  white-space: nowrap;
+}
+.perm-heading {
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+.perm-chip {
+  padding: 3px 8px;
+  gap: 4px;
+  border-radius: 16px;
+  font-size: 11px;
+  font-weight: 580;
+  line-height: 1.25;
+  color: #c0c9d4;
+  background: #282e37;
+}
+.perm-chip.needed {
+  background: #3c3023;
+  color: #ffca89;
+}
+.perm-chip.granted {
+  background: #173632;
+  color: var(--accent);
+}
+.perm-good {
+  color: var(--accent);
+}
+.perm-chip svg.lucide {
+  width: 13px;
+  height: 13px;
+}
+.perm-guide {
+  margin-top: 6px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: #101419;
+  border: 1px solid #2a323a;
+}
+.perm-guide.attention {
+  background: #24211d;
+  border-color: #4c3d2b;
+}
+.perm-guide.attention h3 {
+  color: #ffce95;
+}
+.perm-guide.attention p {
+  color: #c5bdb2;
+}
+.perm-guide strong {
+  color: white;
+  font-weight: 560;
+}
+.perm-guide details {
+  margin-top: 9px;
+}
+.perm-guide summary {
+  cursor: pointer;
+  color: #c8d8da;
+  font-size: 13px;
+  min-height: 28px;
+  font-weight: 550;
+  list-style: none;
+}
+.perm-guide summary:hover {
+  color: white;
+}
+.perm-guide summary::-webkit-details-marker {
+  display: none;
+}
+.perm-guide summary svg.lucide {
+  transform: rotate(-90deg);
+  width: 15px;
+  height: 15px;
+}
+.perm-guide details[open] summary svg {
+  transform: rotate(0deg);
+}
+.app-location {
+  margin: 12px 0 5px;
+  padding: 6px 12px;
+  background: #0e1115;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.app-location code {
+  font-size: 12px;
+  color: #c5cbd3;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.perm-confirm {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.perm-confirm p {
+  margin: 0 auto 0 0;
+}
+.test-panel .binding {
+  margin-top: 16px;
+}
+.test-panel h2 + p {
+  margin-top: 6px;
+}
+.test-panel .binding > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.test-panel .binding .inline {
+  gap: 18px;
+}
+.test-panel small {
+  margin-top: 6px;
+}
+@media (max-width: 990px) {
+  .permissions .panel {
+    padding: 18px;
+  }
+  .perm-row {
+    gap: 10px;
+    grid-template-columns: 34px 1fr auto;
+  }
+  .perm-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .perm-row .primary {
+    padding: 0 9px;
+  }
+  .test-panel .binding,
+  .app-location,
+  .permission-link,
+  .perm-caption {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 820px) {
+  nav {
+    overflow: auto;
+  }
+  .perm-row {
+    grid-template-columns: 34px 1fr;
+  }
+  .perm-row button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

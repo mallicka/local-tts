@@ -21,6 +21,7 @@ pub struct Provider {
 #[serde(default)]
 pub struct Config {
     pub hotkey: String,
+    pub selection_enabled: bool,
     pub speed: f32,
     pub reference: String,
     pub mode: String,
@@ -36,6 +37,7 @@ impl Default for Config {
                 "ControlRight"
             }
             .into(),
+            selection_enabled: true,
             speed: 1.,
             reference: String::new(),
             mode: "local".into(),
@@ -45,6 +47,14 @@ impl Default for Config {
     }
 }
 impl Config {
+    pub fn active_hotkey(&self) -> &str {
+        if self.selection_enabled {
+            &self.hotkey
+        } else {
+            ""
+        }
+    }
+
     pub fn read() -> Self {
         fs::read(root().join("settings.json"))
             .ok()
@@ -226,18 +236,38 @@ pub async fn configure(
         return Err("Save an API key first".into());
     }
     let failed = state.shortcut_error.lock().unwrap().is_some();
-    let previous = if failed { "" } else { &old.hotkey };
-    if config.hotkey != old.hotkey || failed {
-        hotkey::register(&app, previous, &config.hotkey)?;
-        *state.shortcut_error.lock().unwrap() = None;
+    let previous = if failed { "" } else { old.active_hotkey() };
+    let next = config.active_hotkey();
+    if config.selection_enabled && next.is_empty() {
+        return Err("Record a shortcut before enabling selection reading.".into());
     }
+    hotkey::register(&app, previous, next)?;
     if let Err(e) = config.persist() {
-        if !previous.is_empty() {
-            let _ = hotkey::register(&app, &config.hotkey, previous);
-        }
+        let _ = hotkey::register(&app, next, previous);
         return Err(e);
+    }
+    *state.shortcut_error.lock().unwrap() = None;
+    if !config.selection_enabled {
+        state.testing_shortcut.store(false, Ordering::Relaxed);
     }
     *state.config.lock().unwrap() = config;
     let _ = app.emit("refresh", ());
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn old_settings_stay_enabled_and_pausing_preserves_binding() {
+        let mut c: Config =
+            serde_json::from_str(r#"{"hotkey":"Control+Shift+Semicolon"}"#).unwrap();
+        assert_eq!(c.active_hotkey(), "Control+Shift+Semicolon");
+        c.selection_enabled = false;
+        let mut restored: Config =
+            serde_json::from_value(serde_json::to_value(&c).unwrap()).unwrap();
+        assert_eq!(restored.active_hotkey(), "");
+        restored.selection_enabled = true;
+        assert_eq!(restored.active_hotkey(), "Control+Shift+Semicolon");
+    }
 }

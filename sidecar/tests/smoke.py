@@ -3,6 +3,7 @@
 import os
 import secrets
 import socket
+import struct
 import subprocess
 import sys
 import time
@@ -52,21 +53,35 @@ def smoke():
             )
             assert loaded.is_success, loaded.text
             url = "/v1/audio/speech"
-            for cancel in (True, False):
+            roman_urdu = "Main daftar se kaam karta hoon. Aap kya karte hain?"
+            for text, cancel in (
+                ("Hello from the desktop reader. " * 10, True),
+                (roman_urdu, False),
+                ("**" + roman_urdu + '"', False),
+                ("The next request still works.", False),
+            ):
                 body = {
                     "model": m,
-                    "input": "Hello from the desktop reader. " * (10 if cancel else 2),
-                    "speed": 1.15,
+                    "input": text,
+                    "speed": 1.0,
                 }
                 with client.stream("POST", url, json=body) as response:
                     if not response.is_success:
                         raise RuntimeError(response.read())
                     stream = response.iter_bytes()
-                    assert next(stream).startswith(b"RIFF")
-                    audio = next(stream)
-                    if not cancel:
-                        audio += b"".join(stream)
+                    # HTTP chunks need not align with the WAV header or PCM frames.
+                    data = bytearray()
+                    for chunk in stream:
+                        data.extend(chunk)
+                        if cancel and len(data) > 5044:
+                            break
+                    assert data[:4] == b"RIFF" and data[8:12] == b"WAVE"
+                    assert struct.unpack_from("<I", data, 24)[0] == 24000
+                    audio = data[44:]
                     assert len(audio) > 5000
+                    if not cancel:
+                        assert len(audio) % 2 == 0 and any(audio)
+                        assert client.get("/health").json()["model_id"] == m
                     print(
                         "Cancelled" if cancel else "Completed", len(audio), "PCM bytes"
                     )

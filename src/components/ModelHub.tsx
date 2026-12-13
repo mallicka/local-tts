@@ -219,10 +219,10 @@ export function ModelHub({
               </button>
             )}
             <button className="hotlink" onClick={settings}>
-              <Keyboard /> Read selection{" "}
-              {keys(c.hotkey).map((k) => (
-                <kbd key={k}>{k}</kbd>
-              ))}
+              <Keyboard />{" "}
+              {c.selection_enabled ? "Read selection" : "Shortcut paused"}{" "}
+              {c.selection_enabled &&
+                keys(c.hotkey).map((k) => <kbd key={k}>{k}</kbd>)}
             </button>
           </div>
         </div>

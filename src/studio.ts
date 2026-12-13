@@ -13,6 +13,7 @@ export interface Provider {
   keyed: boolean;
 }
 export interface Config {
+  selection_enabled: boolean;
   speed: number;
   hotkey: string;
   mode: string;
@@ -44,6 +45,7 @@ export interface Snapshot {
 }
 export const initial: Snapshot = {
   config: {
+    selection_enabled: true,
     mode: "local",
     hotkey: mac ? "AltRight" : "ControlRight",
     speed: 1,
@@ -87,6 +89,7 @@ export function keys(h: string) {
     .replace("Super", mac ? "⌘" : "Win")
     .replace("Control", "Ctrl")
     .replace("Alt", mac ? "Option" : "Alt")
+    .replace("Semicolon", ";")
     .replace(/Key([A-Z])/, "$1")
     .replace("Digit", "")
     .split("+");

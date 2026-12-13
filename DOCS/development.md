@@ -44,6 +44,8 @@ cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D w
 cargo test --locked --manifest-path src-tauri/Cargo.toml
 ```
 
+For a repeatable UI check, run `npm run dev` and open [the permission checks](http://localhost:1420/tests/permissions.html) in a regular browser. The tab title should become **PASS · Permissions**. The [test page](../tests/permissions.html) uses Tauri's mock bridge to exercise denied Copy, partial access, focus refresh, shortcut detection, cancellation, pausing, re-enabling and the Windows panel. It cannot change system grants. Test real grants separately using the [release matrix](testing-and-release.md).
+
 For sidecar development only, use an isolated Python test environment. The bundled uv executable can replace the standalone `uv` command.
 
 ```sh
@@ -56,7 +58,21 @@ On Apple Silicon, install Kokoro through the app, quit the desktop instance and 
 "$HOME/.tts-studio/.venv/bin/python" sidecar/tests/smoke.py
 ```
 
-The test performs two HTTP speech requests, cancels the first, completes the second and unloads the worker. It checks bytes and exercises lifecycle behavior. It does not exercise desktop selection, keychain prompts or speakers.
+The test cancels a long request, reads a Roman Urdu passage with and without markup, then reads a follow-up sentence. It checks WAV format, non-silent audio and worker health before unloading. Kokoro chooses its language from the voice ID. Successful synthesis does not establish Urdu pronunciation support.
+
+On macOS, Cargo also runs a standalone [keyboard regression test](../src-tauri/tests/macos_copy.rs). Use a keyboard layout with a Latin C. The test uses the process main thread for the real input-source lookup and converts the resulting native key codes on a worker. Ordinary Rust test functions run on background threads. Enigo's Unicode key conversion there can cause a fatal HIToolbox queue assertion before the selected text reaches the model.
+
+The automated checks do not send keystrokes to another app. To verify the whole path, load Kokoro, put disposable text on the clipboard, select two sentences in TextEdit and trigger the registered shortcut. Verify speech starts, the original clipboard is restored, and a second tap stops playback. Repeat with a custom chord, no selection and a different keyboard layout. Check that no stale clipboard text is spoken. If macOS treats a rebuilt app as a new identity, check Accessibility and Input Monitoring for the current copy.
+
+## Selection permissions
+
+Open **Settings → Permissions** in the sidebar or **Settings…** in the tray. The **Read selections across apps** switch pauses global shortcut detection without erasing the shortcut. It does not change system grants. Voice previews remain available.
+
+1. **Test shortcut** verifies that the app recognizes your saved keys. Stay in that window and press the shortcut within 12 seconds. The test does not copy, send or speak any text. You can cancel it, change the shortcut or try again.
+2. On Mac, **Open Accessibility** takes you to System Settings → Privacy & Security → Accessibility. Turn on the running TTS Studio copy so it can send Copy. Return to the app for an automatic check, or choose **Check again**. To revoke access, choose **Manage** and turn off the app in System Settings. See [Apple's Accessibility guide](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac).
+3. If the app is already enabled but still reports a problem, expand **Already enabled or missing from the list?** and choose **Show in Finder**. Compare the running bundle with the one you authorized. Remove an obsolete entry with the minus button and add the current app with the plus button. Confirm any macOS authentication prompts yourself. Finish or pause transfers, restart if prompted and reload the model. A locally signed development build can need authorization again after rebuilding.
+4. If the test misses standalone modifier keys, check [Input Monitoring](https://support.apple.com/guide/mac-help/control-access-to-input-monitoring-on-mac-mchl4cedafb6/mac) or record a combination instead. The status shows effective input access, which can already be available through another grant. Enabling Input Monitoring alone cannot fix a blocked Copy operation.
+5. On Windows, use the same standard account and privilege level for both apps. A source app that blocks Copy cannot be read this way. Check Ctrl+C in that app.
 
 ## Troubleshooting by symptom
 

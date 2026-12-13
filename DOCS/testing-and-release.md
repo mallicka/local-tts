@@ -22,6 +22,8 @@ Test the actual signed package, including both clean install and an upgrade from
 | Model management | Pause a large download, restart, resume, cancel and delete | Byte counts are credible. Resume uses existing data. Incomplete files cannot be loaded. Active model deletion is blocked. |
 | Swap | Load Kokoro, swap families, then attempt a known failing checkpoint in a disposable fixture | At most one model worker. Old worker exits before replacement. Failure is visible and recoverable. |
 | Selection | Test plain and rich clipboard contents, an editor, browser and PDF viewer, empty selection, restricted copy and rejected permissions | The intended selection is spoken. Old clipboard text is never spoken as a fallback. Supported formats restore. Failures are explicit. |
+| Permission recovery | Deny Accessibility, attempt reading, then open Accessibility from Settings. Verify the running copy via Finder. Grant, refocus, revoke and check again. | Denied Copy opens Permissions. Status follows system changes. No startup prompt. Windows shows privilege guidance without macOS actions. |
+| Shortcut privacy | Check a combination and a standalone modifier. Test detection, cancel, timeout and switch tabs. Pause the shortcut, restart and enable it again. | The test does not read the clipboard. Paused shortcuts stay inactive across launches, voice previews work and the saved binding returns when enabled. |
 | Keys | Test right-side modifier, ordinary chord, conflict, recording cancel, other keyboard layouts, typed accents and rapid repeat | No trigger during recording or ordinary modifier chords. Shortcut survives relaunch. A second press stops output promptly. |
 | Playback | Test preview, long paragraphs, Unicode, three speeds, output change, interrupted network, multi-monitor overlay and cancellation | No clipped beginning, duplicated speech, stuck indicator or unbounded buffering. The foreground editor keeps focus. |
 | Cloud | Test each advertised provider using dedicated accounts, invalid keys, rate limiting and a missing voice | Correct destination, useful errors, no unexpected fallback, cancellation and removal of saved credentials |
@@ -33,7 +35,9 @@ Collect cold setup time, warm time to first audible sample, stop latency, reside
 
 ## Direct downloads via GitHub Releases
 
-These commands describe a future release, separate from the initial source push. Run from a reviewed, authorized release commit. Replace the version and filenames with the final approved outputs. Include only direct-distribution artifacts. Never upload Apple Store PKGs, signing keys, provisioning profiles, raw setup logs, customer examples or unsigned test installers.
+The [v1.0.0 release](https://github.com/mallicka/local-tts/releases/tag/v1.0.0) provides a locally signed Apple Silicon test build. It lacks Developer ID signing and notarization. Keep the website source-only until the production artifacts pass verification.
+
+For future releases, run these commands from a reviewed, authorized release commit. Replace the version and filenames with the final approved outputs. Include only direct-distribution artifacts. Never upload Apple Store PKGs, signing keys, provisioning profiles, raw setup logs, customer examples or unsigned test installers.
 
 ```sh
 VERSION="$(node -p 'require("./package.json").version')"

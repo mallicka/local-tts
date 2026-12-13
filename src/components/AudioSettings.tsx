@@ -6,9 +6,11 @@ import { keys, mac, command, desktop, type Config, type Save } from "../studio";
 export function AudioSettings({
   config: c,
   save,
+  permissions,
 }: {
   config: Config;
   save: Save;
+  permissions: () => void;
 }) {
   const [record, set] = useState(false),
     [speed, slide] = useState(c.speed),
@@ -95,11 +97,16 @@ export function AudioSettings({
             {record ? "Cancel" : "Record shortcut"}
           </button>
         </div>
-        <small>
-          {mac
-            ? "Allow Accessibility and Input Monitoring in System Settings. Tap Right Option or record a combination."
-            : "Tap Right Ctrl or Right Alt, or record a combination. Remap hardware Fn to a shortcut first."}
-        </small>
+        <div className="permission-link">
+          <small>
+            {!c.selection_enabled
+              ? "Selection reading is paused."
+              : mac
+                ? "Can’t read a selection? Check access for this copy of TTS Studio."
+                : "Run both apps at the same privilege level."}
+          </small>
+          <button onClick={permissions}>Manage permissions →</button>
+        </div>
         {error && <p className="warn">{error}</p>}
       </section>
       <section className="panel">

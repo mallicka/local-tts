@@ -107,19 +107,7 @@ async fn request(app: &AppHandle, input: Option<String>, play: Arc<Playback>) ->
     };
     let text = match input {
         Some(t) => t,
-        None => {
-            let handle = app.clone();
-            let cancellation = play.cancel.clone();
-            tokio::task::spawn_blocking(move || {
-                crate::hotkey::wait_release()?;
-                if cancellation.is_cancelled() {
-                    return Err("Cancelled".into());
-                }
-                crate::clipboard::selection(&handle)
-            })
-            .await
-            .map_err(|e| e.to_string())??
-        }
+        None => crate::clipboard::selection(app, play.cancel.clone()).await?,
     };
     if text.trim().is_empty() || text.chars().count() > 50000 {
         return Err("Select between 1 and 50,000 characters".into());

@@ -2,6 +2,7 @@ mod audio;
 mod clipboard;
 mod hotkey;
 mod models;
+mod permissions;
 mod sidecar;
 use std::{
     path::PathBuf,
@@ -26,6 +27,7 @@ pub struct Studio {
     cloud: reqwest::Client,
     play: Mutex<Option<Arc<audio::Playback>>>,
     recording: AtomicBool,
+    testing_shortcut: AtomicBool,
     shortcut_error: Mutex<Option<String>>,
 }
 fn reveal(app: &AppHandle) {
@@ -37,6 +39,11 @@ fn reveal(app: &AppHandle) {
 }
 fn report(app: &AppHandle, message: String) {
     reveal(app);
+    #[cfg(target_os = "macos")]
+    if message == permissions::COPY_DENIED {
+        let _ = app.emit_to("main", "copy-denied", ());
+        return;
+    }
     let _ = app.emit("problem", message);
 }
 pub fn run() {
@@ -49,6 +56,9 @@ pub fn run() {
             models::model_action,
             models::configure,
             models::recording,
+            permissions::permission_status,
+            permissions::permission_action,
+            hotkey::test_shortcut,
             sidecar::start_engine,
             audio::preview,
             audio::stop
@@ -56,7 +66,7 @@ pub fn run() {
         .setup(|app| {
             std::fs::create_dir_all(root())?;
             let config = models::Config::read();
-            let hotkey = config.hotkey.clone();
+            let hotkey = config.active_hotkey().to_owned();
             app.manage(Studio {
                 config: Mutex::new(config),
                 side: Default::default(),
@@ -68,6 +78,7 @@ pub fn run() {
                     .build()?,
                 play: Default::default(),
                 recording: Default::default(),
+                testing_shortcut: Default::default(),
                 shortcut_error: Default::default(),
             });
             let mut models = SubmenuBuilder::new(app, "Load downloaded model");
@@ -78,6 +89,7 @@ pub fn run() {
                 .text("open", "Open TTS Studio")
                 .item(&models.build()?)
                 .text("settings", "Shortcuts & Audio")
+                .text("permissions", "Settings…")
                 .text("stop", "Stop reading")
                 .separator()
                 .text("quit", "Quit TTS Studio")
@@ -90,6 +102,10 @@ pub fn run() {
                     "settings" => {
                         reveal(app);
                         let _ = app.emit("settings", ());
+                    }
+                    "permissions" => {
+                        reveal(app);
+                        let _ = app.emit_to("main", "permissions", ());
                     }
                     "stop" => audio::stop(app.clone()),
                     "quit" => app.exit(0),

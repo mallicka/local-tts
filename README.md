@@ -4,6 +4,8 @@
 
 A tray-based desktop reader for macOS and Windows. Highlight text in another app and tap a global shortcut to read it. Tap again to stop. The Model Hub manages local voices. Cloud reading is opt-in.
 
+The [v1.0.0 GitHub release](https://github.com/mallicka/local-tts/releases/tag/v1.0.0) includes an Apple Silicon test build with a local ad hoc signature. It lacks Apple Developer ID signing and notarization, so macOS may block it. Windows and Intel Mac users can build from source.
+
 ## Documentation
 
 Start with the [documentation index](DOCS/README.md) for the [production checklist](DOCS/production-readiness.md), [macOS signing and notarization](DOCS/macos-direct.md), [Mac App Store submission](DOCS/mac-app-store.md), [Windows signing](DOCS/windows-signing.md) and [Microsoft Store submission](DOCS/microsoft-store.md). The current build requires engineering changes before Mac App Store submission.
@@ -24,7 +26,7 @@ No separate Python or uv installation is needed. On first launch the app downloa
 
 1. Open **Model Hub**. Start with Kokoro-82M. Select **Download** and then **Load**. Click a model name or its language count to see the full list and select a voice. Loading another model releases the previous worker and selects local playback.
 2. Use **Test voice** to check sound. Set the speed or choose a reference recording under **Shortcuts & Audio**. Reference audio is used locally with Chatterbox only. Use a recording you have permission to use.
-3. On macOS allow Accessibility and Input Monitoring for the running app or development host in System Settings → Privacy & Security. Relaunch if prompted. On Windows run the reader at the same privilege level as the app you are reading from.
+3. Open **Settings → Permissions**. On macOS choose **Open Accessibility**, enable this copy of TTS Studio in System Settings, then return and check the status. Input Monitoring is optional for troubleshooting missed modifier taps. On Windows run the reader and the other app as a standard user. See [permission troubleshooting](DOCS/development.md#selection-permissions).
 4. Select text, then tap **Right Option** on Mac or **Right Ctrl** on Windows. To change it, record a combination, a function key or a right-side modifier. A firmware-only Fn key must first be mapped to a key the OS receives. Right Alt can also act as AltGr on international keyboards.
 5. Use the shortcut again or click Stop in the floating pill. The app uses the system output device.
 

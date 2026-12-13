@@ -3,6 +3,7 @@ import hashlib
 import json
 import struct
 import sys
+from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -11,6 +12,7 @@ import pytest
 import runtime
 import server
 from adapters import REGISTRY
+from adapters.kokoro_adapter import KokoroMLX
 from fastapi.testclient import TestClient
 from worker import phrases
 
@@ -190,3 +192,54 @@ def test_resume_and_hash(client, monkeypatch):
 def test_chunking():
     assert list(phrases("Hello. World!日本語。")) == ["Hello.", "World!", "日本語。"]
     assert max(map(len, phrases("x" * 1000))) <= 280
+
+
+def test_kokoro_roman_urdu_and_recovery(client):
+    """Run the real speech endpoint and worker protocol without downloading weights."""
+    sentence = "Main daftar se kaam karta hoon. Aap kya karte hain?"
+    assert list(phrases(sentence)) == [
+        "Main daftar se kaam karta hoon.",
+        "Aap kya karte hain?",
+    ]
+    requests = []
+
+    class Pipe:
+        def write(self, line):
+            requests.append(json.loads(line))
+
+    # A model error is a framed response, not a worker exit. The next two
+    # requests must still reach the same worker with their text unchanged.
+    def frame(data, rate):
+        return struct.pack("<II", len(data), rate) + data
+
+    class Output(BytesIO):
+        async def readexactly(self, n):
+            chunk = self.read(n)
+            assert len(chunk) == n
+            return chunk
+
+    responses = Output(
+        frame(b"phonemizer failed", 1)
+        + frame(b"\x01\x00", 24000)
+        + frame(b"", 0)
+        + frame(b"\x02\x00", 24000)
+        + frame(b"", 0)
+    )
+    adapter = KokoroMLX(Path("."), "mlx")
+    server.runtime.active = "kokoro"
+    server.runtime.process = SimpleNamespace(stdin=Pipe(), stdout=responses)
+    url = "/v1/audio/speech"
+    failed = client.post(url, json={"model": "kokoro", "input": "Unsupported input"})
+    assert failed.status_code == 500
+    assert "phonemizer failed" in failed.json()["detail"]
+    assert not server.runtime.lock.locked()
+    for i, voice in enumerate(("af_heart", "hf_alpha"), start=1):
+        response = client.post(
+            url, json={"model": "kokoro", "input": sentence, "voice": voice}
+        )
+        assert response.status_code == 200
+        assert response.content[44:] == struct.pack("<h", i)
+        assert requests[-1]["input"] == sentence
+        assert requests[-1]["voice"] == voice
+        assert not server.runtime.lock.locked()
+        assert adapter.options(voice, None)["lang_code"] == voice[0]

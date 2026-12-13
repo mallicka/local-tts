@@ -2,7 +2,7 @@
 
 [Documentation home](README.md) · [Direct distribution](macos-direct.md)
 
-**Status for 0.1.0 — engineering changes required.** Do not upload the existing app. The commands below are for a Store-ready revision. Apple requires App Sandbox and public APIs, and restricts runtime downloads of executable code. Review [App Review Guidelines 2.4.5, 2.5.1, 2.5.2 and 5.1](https://developer.apple.com/app-store/review/guidelines/).
+**Status for 1.0.0 — engineering changes required.** Do not upload the existing app. The commands below are for a Store-ready revision. Apple requires App Sandbox and public APIs, and restricts runtime downloads of executable code. Review [App Review Guidelines 2.4.5, 2.5.1, 2.5.2 and 5.1](https://developer.apple.com/app-store/review/guidelines/).
 
 ## 1. Create a Store-compatible build
 
