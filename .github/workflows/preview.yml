@@ -1,0 +1,47 @@
+name: Desktop preview packages
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            bundle: app
+            archive: TTS-Studio-macOS-arm64.zip
+          - os: windows-latest
+            bundle: nsis
+            archive: TTS-Studio-Windows-x64-setup.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run tauri build -- --bundles ${{ matrix.bundle }} -- --locked
+      - if: runner.os == 'macOS'
+        run: |
+          app="src-tauri/target/release/bundle/macos/TTS Studio.app"
+          lipo -verify_arch arm64 "$app/Contents/MacOS/$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist")"
+          test -f "$app/Contents/Resources/sidecar/server.py"
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          ditto -c -k --keepParent "$app" "${{ matrix.archive }}"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe)
+          if ($files.Count -ne 1) { throw "Expected one NSIS installer" }
+          Copy-Item $files[0].FullName "${{ matrix.archive }}"
+          Get-FileHash "${{ matrix.archive }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.bundle }}
+          path: ${{ matrix.archive }}
+          if-no-files-found: error
+          compression-level: 0

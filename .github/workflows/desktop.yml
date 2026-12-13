@@ -1,6 +1,7 @@
 name: Desktop checks
 on:
   push:
+    paths-ignore: ["site/**", "video/**", "DOCS/**", "*.md", "skills-lock.json", ".github/workflows/pages.yml", ".github/workflows/preview.yml"]
   pull_request:
   workflow_dispatch:
 permissions:
