@@ -25,6 +25,6 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
-      - run: python -m pip install pytest fastapi httpx huggingface_hub psutil
+      - run: python -m pip install pytest fastapi httpx huggingface_hub psutil mcp==1.30.0
       - run: python -m pytest sidecar/tests
       - run: npm run tauri build -- --no-bundle

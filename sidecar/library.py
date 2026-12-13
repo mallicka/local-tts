@@ -43,9 +43,10 @@ def size(path):
 
 
 class Transfer:
-    def __init__(self, model):
+    def __init__(self, model, staging=None):
         self.m = model
-        self.path = directory(model)
+        self.current = directory(model) if staging else None
+        self.path = staging or directory(model)
         self.stop = threading.Event()
         self.state = "downloading"
         self.error = ""
@@ -98,6 +99,16 @@ class Transfer:
                     if not dest.resolve().is_relative_to(self.path.resolve()):
                         raise ValueError("Invalid model file")
                     dest.parent.mkdir(parents=True, exist_ok=True)
+                    if self.current and f.lfs:
+                        old = self.current / f.rfilename
+                        if (
+                            old.is_file()
+                            and old.stat().st_size == f.size
+                            and digest(old) == f.lfs.sha256
+                        ):
+                            shutil.copyfile(old, dest)
+                            self.done += f.size
+                            continue
                     part = dest.with_name(dest.name + "." + revision + ".part")
                     if (
                         dest.exists()
@@ -164,3 +175,20 @@ def adapter_class(m):
     from adapters import REGISTRY
 
     return REGISTRY[m["adapter"]][variant(m).get("engine", backend(m))]
+
+
+def replace_model(transfer, live):
+    """Stage and verify the entire new revision before switching directories."""
+    transfer.run()
+    if transfer.state != "installed":
+        raise RuntimeError(transfer.error or "Model update interrupted")
+    backup = live.with_name(live.name + ".previous")
+    if backup.exists():
+        raise RuntimeError("A previous update backup needs attention")
+    live.rename(backup)
+    try:
+        transfer.path.rename(live)
+    except OSError:
+        backup.rename(live)
+        raise
+    shutil.rmtree(backup, ignore_errors=True)

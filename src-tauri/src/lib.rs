@@ -1,6 +1,7 @@
 mod audio;
 mod clipboard;
 mod hotkey;
+mod mcp;
 mod models;
 mod permissions;
 mod sidecar;
@@ -52,6 +53,8 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
+            mcp::mcp_action,
+            models::audio_settings,
             models::snapshot,
             models::model_action,
             models::configure,

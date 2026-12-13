@@ -40,6 +40,8 @@ impl Sidecar {
     pub fn shutdown(&self) {
         self.exiting.store(true, Ordering::SeqCst);
         self.child.lock().unwrap().take();
+        // The managed process may be force-terminated before its lifespan cleanup.
+        let _ = fs::remove_file(root().join("cli-session.json"));
     }
 }
 fn progress(app: &AppHandle, phase: &str, message: &str) {
@@ -292,6 +294,7 @@ fn run(app: &AppHandle) -> Result<()> {
         .env("TTS_TOKEN", &conn.token)
         .env("TTS_HOME", &home)
         .env("TTS_MANAGED", "1")
+        .env("TTS_CLI_PORT", port.to_string())
         .env("PYTHONDONTWRITEBYTECODE", "1")
         .args(["-m", "uvicorn", "server:app", "--app-dir"])
         .arg(source)

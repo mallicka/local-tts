@@ -25,17 +25,24 @@ import {
 import { AudioSettings } from "./components/AudioSettings";
 import { CloudSettings } from "./components/CloudSettings";
 import { ModelHub } from "./components/ModelHub";
+import { ExportSettings } from "./components/ExportSettings";
+import { McpSettings } from "./components/McpSettings";
 import { Permissions } from "./components/Permissions";
 
 const pages = ["Model Hub", "Cloud APIs", "Shortcuts & Audio", "Settings"];
 export default function App() {
   const [page, navigate] = useState(0),
     [data, set] = useState(initial),
+    [section, setSection] = useState("permissions"),
     [denied, setDenied] = useState(0),
     [error, notify] = useState("");
   useEffect(() => {
     document.querySelector("main")?.scrollTo(0, 0);
   }, [page]);
+  const openPermissions = useCallback(() => {
+    setSection("permissions");
+    navigate(3);
+  }, []);
   const latest = useRef(initial),
     revision = useRef(0);
   const refresh = useCallback(async () => {
@@ -82,11 +89,11 @@ export default function App() {
       subscribe("playback", refresh),
       subscribe("setup-progress", refresh),
       subscribe("settings", () => navigate(2)),
-      subscribe("permissions", () => navigate(3)),
+      subscribe("permissions", openPermissions),
       subscribe("copy-denied", () => {
         notify("");
         setDenied((count) => count + 1);
-        navigate(3);
+        openPermissions();
         document.querySelector("main")?.scrollTo(0, 0);
       }),
       subscribe<string>("problem", notify),
@@ -95,7 +102,7 @@ export default function App() {
       clearInterval(timer);
       off.forEach((f) => f());
     };
-  }, [refresh]);
+  }, [refresh, openPermissions]);
   const { health: h, config: c, setup } = data;
   const bytes = Object.values(h?.models || {}).reduce((s, m) => s + m.bytes, 0);
   const local = c.mode === "local";
@@ -201,7 +208,9 @@ export default function App() {
               data={data}
               save={save}
               run={run}
-              settings={() => navigate(c.selection_enabled ? 2 : 3)}
+              settings={() =>
+                c.selection_enabled ? navigate(2) : openPermissions()
+              }
               error={error}
             />
           ) : page === 1 ? (
@@ -210,15 +219,50 @@ export default function App() {
             <AudioSettings
               config={c}
               save={save}
-              permissions={() => navigate(3)}
+              permissions={openPermissions}
             />
           ) : (
-            <Permissions
-              data={data}
-              save={save}
-              denied={denied}
-              shortcuts={() => navigate(2)}
-            />
+            <>
+              <div
+                className="tabs settings-tabs"
+                role="group"
+                aria-label="Settings section"
+              >
+                <button
+                  aria-pressed={section === "permissions"}
+                  onClick={() => setSection("permissions")}
+                >
+                  Permissions
+                </button>
+                <button
+                  aria-pressed={section === "mcp"}
+                  onClick={() => setSection("mcp")}
+                >
+                  MCP server{" "}
+                  {h?.mcp?.running && (
+                    <i aria-label="Running" className="light" />
+                  )}
+                </button>
+                <button
+                  aria-pressed={section === "audio"}
+                  onClick={() => setSection("audio")}
+                >
+                  Audio exports
+                </button>
+              </div>
+              {section === "audio" ? (
+                <ExportSettings data={data} run={run} refresh={refresh} />
+              ) : section === "mcp" ? (
+                <McpSettings data={data} run={run} models={() => navigate(0)} />
+              ) : (
+                <Permissions
+                  data={data}
+                  save={save}
+                  denied={denied}
+                  shortcuts={() => navigate(2)}
+                />
+              )}
+            </>
           )}
         </div>
       </main>

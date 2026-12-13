@@ -18,13 +18,52 @@
       input_monitoring: false,
       app_path: "/Applications/TTS Studio.app",
     };
+    const mcp = {
+      port: 17843,
+      enabled: false,
+      running: false,
+      folder: "/Users/sample/.tts-studio/exports",
+    };
+    const health = {
+      mcp,
+      audio: {
+        format: "wav",
+        compression: "none",
+        ffmpeg: "",
+        detected: "/opt/homebrew/bin/ffmpeg",
+        profiles: {
+          wav: { none: "Original PCM" },
+          mp3: { medium: "MP3 · 80 kbps" },
+          m4a: {},
+          webm: {},
+        },
+      },
+      cli: "/Users/sample/.tts-studio/bin/tts",
+      device: "mlx",
+      free: 80000000000,
+      models: { kokoro: { state: "installed", bytes: 340000000 } },
+      model_id: "kokoro",
+      rss: 0,
+    };
     let testing = false;
     const actions = [];
     mockIPC(
       (cmd, args) => {
         switch (cmd) {
           case "snapshot":
-            return { ...initial, config };
+            return structuredClone({ ...initial, config, health });
+          case "audio_settings":
+            Object.assign(health.audio, args);
+            actions.push("saved");
+            return { version: "ffmpeg version example" };
+          case "mcp_action":
+            actions.push(args.action);
+            if (args.action === "enable") {
+              if (args.port !== 17843) throw new Error("Unexpected port");
+              mcp.enabled = mcp.running = true;
+            }
+            if (args.action === "disable") mcp.enabled = mcp.running = false;
+            return;
           case "configure":
             config = args.config;
             return;
@@ -134,6 +173,55 @@
         "restore binding",
         () => config.hotkey === chord && button("Test shortcut"),
       );
+      await click("MCP server");
+      await check(
+        "MCP disabled by default",
+        () => has("Local port") && !button("Copy token"),
+      );
+      toggle();
+      await check("MCP started", () => has("http://127.0.0.1:17843/mcp"));
+      for (const [label, action] of [
+        ["Copy URL", "copy_url"],
+        ["Copy token", "copy_token"],
+        ["Copy JSON with token", "copy_config"],
+        ["Open folder", "open_folder"],
+      ]) {
+        await click(label);
+        await check(
+          action,
+          () => actions.at(-1) === action && !button("Open folder").disabled,
+        );
+      }
+      toggle();
+      await click("Cancel");
+      await check(
+        "cancel preserves access",
+        () => mcp.running && !button("Stop server"),
+      );
+      toggle();
+      await click("Stop server");
+      await check(
+        "token revoked",
+        () => has("Local port") && !button("Copy token") && !mcp.running,
+      );
+      await emit("copy-denied");
+      await check("MCP tab returns to permissions on denial", () =>
+        has("Input Monitoring"),
+      );
+      await click("Audio exports");
+      await check("defaults", () => has("Original PCM"));
+      document.querySelectorAll(".export-choices button")[1].click();
+      await click("medium");
+      await check("bitrate", () => has("80 kbps"));
+      await click("Save defaults");
+      await check(
+        "audio saved",
+        () =>
+          has("Defaults saved") &&
+          health.audio.format === "mp3" &&
+          health.audio.compression === "medium",
+      );
+      await click("Permissions");
       access = null;
       focus();
       await check(

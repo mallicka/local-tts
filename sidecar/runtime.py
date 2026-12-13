@@ -81,6 +81,7 @@ class Runtime:
 
     def __init__(self, device):
         self.lock = asyncio.Lock()
+        self.updates = {}
         self.default_device = self.device = device
         self.process = self.active = self.loading = None
 
@@ -108,9 +109,9 @@ class Runtime:
 
     async def load(self, model):
         async with self.lock:
-            await self.close()
             self.loading = model["id"]
             try:
+                await self.close()
                 exe, source = await asyncio.to_thread(provision, model)
                 env = dict(
                     os.environ, PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1"

@@ -228,7 +228,7 @@ export function Permissions({
     data.playing ||
     data.health?.loading ||
     Object.values(data.health?.models || {}).some((m) =>
-      ["downloading", "pausing", "cancelling"].includes(m.state),
+      ["downloading", "pausing", "cancelling", "updating"].includes(m.state),
     );
   return (
     <div className="permissions">

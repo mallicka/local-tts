@@ -57,7 +57,24 @@ For an entirely new family, implement [Adapter](sidecar/adapters/base.py) and re
 
 The core server owns one worker, one lock across loading and streaming, and a framed PCM pipe. Separate environments prevent conflicts between adapter-specific Torch and Transformers versions. The HTTP and UI contracts are independent of the inference implementation. Model loading is explicit on each app start. No model runs while the library is idle after launch.
 
-### Local service
+### Use the bundled CLI
+
+Launch TTS Studio and wait for the local engine. Add `~/.tts-studio/bin` to PATH, or copy the full command from **Settings → Audio exports**. On Windows the launcher is `%USERPROFILE%\.tts-studio\bin\tts.cmd`.
+
+```sh
+tts list
+tts pull kokoro
+tts run kokoro "Hello from my computer." -o hello.wav -c none --json
+tts unload kokoro
+```
+
+Use **Settings → Audio exports** to select an installed FFmpeg executable, set default formats and compression, or convert an existing recording. Original WAV synthesis works without FFmpeg. The [CLI and audio guide](DOCS/cli.md) covers agents, model management, MP3, WebM, M4A, WAV, bitrate overrides and shell setup.
+
+### Connect a local agent over MCP
+
+In the updated app choose **Settings → MCP server**. Turn on the server, then copy the URL and bearer token to a trusted Streamable HTTP client. The default URL is `http://127.0.0.1:17843/mcp`. Use `list_models`, `load_model`, `synthesize` and `unload_model` to work with installed local voices. Each successful export returns the path to a new audio file in `~/.tts-studio/exports`. The desktop reader and agents share a model. MCP stays off until enabled. The [setup guide](DOCS/mcp.md) covers Codex, JSON configuration, examples and revoking access.
+
+### Private desktop service
 
 Rust starts Uvicorn on a free loopback port. Every route requires a per-launch bearer token. Standalone development runs must set TTS_TOKEN. Keep it private. The server has no public network listener.
 
@@ -82,7 +99,7 @@ Cloud APIs supports Fish Audio, OpenRouter, Vercel AI Gateway and custom OpenAI-
 ```sh
 npm run build
 cargo test --locked --manifest-path src-tauri/Cargo.toml
-uv run --no-project --python 3.11 --with pytest --with httpx --with fastapi --with psutil --with huggingface_hub python -m pytest sidecar/tests
+uv run --no-project --python 3.11 --with pytest --with httpx --with fastapi --with psutil --with huggingface_hub --with mcp==1.30.0 python -m pytest sidecar/tests
 npm run tauri build
 ```
 

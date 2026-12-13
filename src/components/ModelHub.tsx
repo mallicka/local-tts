@@ -89,6 +89,12 @@ export function ModelHub({
           {loading === m ? "Loading" : "Working"}
         </span>
       );
+    if (state === "updating")
+      return (
+        <span className="inline">
+          <LoaderCircle className="spin" /> Updating…
+        </span>
+      );
     if (state === "installed")
       return (
         <div className="inline">

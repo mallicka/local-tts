@@ -28,6 +28,15 @@ export interface Entry {
   total?: number;
   done?: number;
 }
+export type AudioFormat = "wav" | "mp3" | "webm" | "m4a";
+export type Compression = "none" | "low" | "medium" | "high";
+export interface ExportDefaults {
+  format: AudioFormat;
+  compression: Compression;
+  ffmpeg: string;
+  detected: string;
+  profiles: Record<AudioFormat, Record<Compression, string>>;
+}
 export interface Snapshot {
   config: Config;
   apple: boolean;
@@ -35,6 +44,18 @@ export interface Snapshot {
   shortcut_error?: string;
   setup: { message?: string; phase?: string };
   health: null | {
+    audio?: ExportDefaults;
+    cli?: string;
+    cli_error?: string | null;
+    mcp?: {
+      enabled: boolean;
+      running: boolean;
+      exporting: boolean;
+      port: number;
+      error: string | null;
+      folder: string;
+      last_file: string | null;
+    };
     models: Record<string, Entry>;
     free: number;
     rss: number;

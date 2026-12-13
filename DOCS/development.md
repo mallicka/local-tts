@@ -29,6 +29,11 @@ The desktop app uses the home directory's `.tts-studio` folder. On Windows use `
 | .venv | Python 3.11 base server and platform packages | Rename the environment to a backup and relaunch if dependency setup is corrupt. |
 | engines/ | Isolated adapter-specific environments | Rebuild only the affected worker environment after recording the error. |
 | models/organization/repository | Weights, config and completion marker | Resume paused downloads. Use the in-app delete action after unloading. |
+| mcp.json | MCP port and token digest when enabled | Turn the server off and on in Settings to rotate the token. |
+| bin/tts or bin/tts.cmd | Console launcher and sibling Python modules | Relaunch the app to refresh the CLI. |
+| cli-session.json | Local port, PID and private per-launch CLI credential | Keep out of support bundles. Relaunch TTS Studio to rotate. |
+| audio.json | Format, compression and FFmpeg path | Use Settings → Audio exports or `tts config`. |
+| exports/ | Finished speech and conversions | Use Open exports in Audio exports. Remove unwanted audio manually. |
 | settings.json | Shortcut, mode, voices, reference path and non-secret provider configuration | Back up before changing. Remove API keys in the UI before resetting configuration. |
 | setup.log | Bootstrap command output | Inspect locally. Remove paths, tokens and private URLs from bug reports. |
 | OS credential vault | API keys under service studio.tts.reader | Remove saved keys in Cloud APIs. Resetting settings does not erase vault entries. |
@@ -44,12 +49,12 @@ cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D w
 cargo test --locked --manifest-path src-tauri/Cargo.toml
 ```
 
-For a repeatable UI check, run `npm run dev` and open [the permission checks](http://localhost:1420/tests/permissions.html) in a regular browser. The tab title should become **PASS · Permissions**. The [test page](../tests/permissions.html) uses Tauri's mock bridge to exercise denied Copy, partial access, focus refresh, shortcut detection, cancellation, pausing, re-enabling and the Windows panel. It cannot change system grants. Test real grants separately using the [release matrix](testing-and-release.md).
+For a repeatable UI check, run `npm run dev` and open [the permission checks](http://localhost:1420/tests/permissions.html) in a regular browser. The tab title should become **PASS · Permissions**. The [test page](../tests/permissions.html) uses Tauri's mock bridge to exercise denied Copy, partial access, focus refresh, shortcut detection, cancellation, pausing, re-enabling, the Windows panel and the MCP start, copy and revocation controls, plus audio default selection and saving. It cannot change system grants. Test real grants separately using the [release matrix](testing-and-release.md).
 
 For sidecar development only, use an isolated Python test environment. The bundled uv executable can replace the standalone `uv` command.
 
 ```sh
-uv run --no-project --python 3.11 --with pytest --with httpx --with fastapi --with psutil --with huggingface_hub python -m pytest -q sidecar/tests
+uv run --no-project --python 3.11 --with pytest --with httpx --with fastapi --with psutil --with huggingface_hub --with mcp==1.30.0 python -m pytest -q sidecar/tests
 ```
 
 On Apple Silicon, install Kokoro through the app, quit the desktop instance and run the optional model test.
@@ -63,6 +68,10 @@ The test cancels a long request, reads a Roman Urdu passage with and without mar
 On macOS, Cargo also runs a standalone [keyboard regression test](../src-tauri/tests/macos_copy.rs). Use a keyboard layout with a Latin C. The test uses the process main thread for the real input-source lookup and converts the resulting native key codes on a worker. Ordinary Rust test functions run on background threads. Enigo's Unicode key conversion there can cause a fatal HIToolbox queue assertion before the selected text reaches the model.
 
 The automated checks do not send keystrokes to another app. To verify the whole path, load Kokoro, put disposable text on the clipboard, select two sentences in TextEdit and trigger the registered shortcut. Verify speech starts, the original clipboard is restored, and a second tap stops playback. Repeat with a custom chord, no selection and a different keyboard layout. Check that no stale clipboard text is spoken. If macOS treats a rebuilt app as a new identity, check Accessibility and Input Monitoring for the current copy.
+
+The [CLI tests](../sidecar/tests/test_cli.py) launch the console client as a subprocess against a temporary loopback service with disposable weights. They cover staged update failure and recovery, deletion, authentication boundaries, stdin and output safety. Install FFmpeg and FFprobe on PATH to run all [codec checks](../sidecar/tests/test_audio_files.py). On each packaged OS, open the app and follow [the first-run CLI example](cli.md#run-your-first-command) to verify the platform launcher. Test conversion with a destination containing spaces and verify an existing output is preserved without `--force`.
+
+For MCP tests and instructions for using the real Kokoro worker with a temporary MCP client, see [MCP verification](mcp.md#verification).
 
 ## Selection permissions
 

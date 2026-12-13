@@ -1,5 +1,8 @@
 use crate::Result;
 mod keys;
+
+// Serialize explicit credential copies with selection backup and restore.
+pub(crate) static CAPTURE: std::sync::Mutex<()> = std::sync::Mutex::new(());
 use enigo::{Enigo, Keyboard, Settings};
 use std::{thread, time::Duration};
 use tokio_util::sync::CancellationToken;
@@ -188,7 +191,6 @@ pub async fn selection(app: &tauri::AppHandle, cancel: CancellationToken) -> Res
     tokio::task::spawn_blocking(move || {
         // Stopping playback drops the async request but cannot abort an in-flight
         // clipboard restore. Never let the next read race that restore.
-        static CAPTURE: std::sync::Mutex<()> = std::sync::Mutex::new(());
         let _capture = CAPTURE
             .lock()
             .map_err(|_| "Clipboard capture interrupted")?;

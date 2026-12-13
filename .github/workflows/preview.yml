@@ -27,6 +27,8 @@ jobs:
           app="src-tauri/target/release/bundle/macos/TTS Studio.app"
           lipo "$app/Contents/MacOS/$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist")" -verify_arch arm64
           test -f "$app/Contents/Resources/sidecar/server.py"
+          test -f "$app/Contents/Resources/sidecar/studio_cli.py"
+          test -f "$app/Contents/Resources/sidecar/audio_files.py"
           codesign --force --deep --sign - "$app"
           codesign --verify --deep --strict "$app"
       - if: runner.os == 'Windows'

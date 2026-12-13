@@ -115,6 +115,29 @@ pub async fn local(app: &AppHandle, path: &str, data: Option<Value>) -> Result<V
 }
 
 #[tauri::command]
+pub async fn audio_settings(
+    window: tauri::WebviewWindow,
+    format: String,
+    compression: String,
+    ffmpeg: String,
+    source: Option<String>,
+) -> Result<Value> {
+    if window.label() != "main" {
+        return Err("Use Audio exports in the main window.".into());
+    }
+    local(
+        window.app_handle(),
+        if source.is_some() {
+            "/audio/convert"
+        } else {
+            "/audio/settings"
+        },
+        Some(json!({"format": format, "compression":compression, "ffmpeg":ffmpeg,"source":source})),
+    )
+    .await
+}
+
+#[tauri::command]
 pub async fn snapshot(app: AppHandle) -> Result<Value> {
     let state = app.state::<Studio>();
     let health = if state.side.get().is_ok() {

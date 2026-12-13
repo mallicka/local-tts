@@ -1,0 +1,118 @@
+.permissions.exports .panel {
+  gap: 18px;
+  min-width: 0;
+}
+.exports .panel h2 + p {
+  margin-top: 6px;
+}
+.export-choices,
+.export-levels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+.export-choices button {
+  border: 1px solid #323841;
+  background: #111419;
+  border-radius: 10px;
+  position: relative;
+  text-align: left;
+  padding: 12px 14px;
+}
+.export-choices button:hover,
+.export-levels button:hover {
+  background: #20242c;
+}
+.export-choices strong {
+  font-size: 15px;
+  font-weight: 600;
+  display: block;
+}
+.export-choices small {
+  font-size: 12px;
+  color: var(--text);
+}
+.export-choices button[aria-pressed="true"] {
+  background: #182d2c;
+  border-color: #3c9686;
+  color: var(--accent);
+}
+.export-choices svg.lucide {
+  position: absolute;
+  right: 11px;
+  top: 13px;
+  width: 15px;
+}
+.export-rate {
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 500;
+}
+.export-levels {
+  margin: 9px 0 7px;
+  border: 1px solid var(--line);
+  background: #0e1115;
+  border-radius: 10px;
+  padding: 4px;
+  gap: 3px;
+}
+.export-levels button {
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 31px;
+  color: var(--text);
+  text-transform: capitalize;
+}
+.export-levels [aria-pressed="true"] {
+  background: #27333a;
+  color: #d8fff8;
+  font-weight: 550;
+}
+.export-tool {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.export-tool input {
+  min-width: 0;
+  flex: 1;
+  padding: 9px 12px;
+  background: #0e1115;
+  border: 1px solid #323841;
+  border-radius: 8px;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.export-tool .inline + .inline {
+  margin: 10px 0 6px;
+}
+.exports .export-ok {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.exports .perm-message {
+  margin: 0;
+}
+.export-buttons {
+  flex-wrap: wrap;
+}
+.export-cli code {
+  background: #0e1115;
+  border: 1px solid var(--line);
+  color: #c3d7d7;
+  display: block;
+  border-radius: 9px;
+  padding: 12px;
+  font-size: 12px;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 990px) {
+  .export-choices button {
+    padding: 10px;
+  }
+  .export-choices svg.lucide {
+    right: 7px;
+    top: 10px;
+  }
+}

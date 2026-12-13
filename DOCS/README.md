@@ -26,6 +26,8 @@
 
 ## Engineering references
 
+- [CLI and audio exports](cli.md) covers model management, scripted speech, FFmpeg and compression presets.
+- [MCP server setup](mcp.md) connects Codex and other local agents to installed models and audio exports.
 - [Website and launch video](website.md) covers GitHub Pages, HyperFrames and how to switch to signed downloads.
 
 - [Development and troubleshooting](development.md) covers prerequisites, local commands and runtime state.

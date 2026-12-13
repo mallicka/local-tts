@@ -1,0 +1,143 @@
+.settings-tabs {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+  margin: -6px 0 20px;
+}
+.permissions.mcp .panel {
+  gap: 18px;
+  min-width: 0;
+}
+.mcp .panel h2 + p {
+  margin-top: 7px;
+}
+.mcp h2 .perm-chip {
+  font-weight: 550;
+  letter-spacing: 0;
+  color: var(--text);
+}
+.mcp h2 .granted {
+  color: var(--accent);
+}
+.mcp h2 .needed {
+  color: #ffca89;
+}
+.mcp .toggle {
+  width: 44px;
+  flex-shrink: 0;
+}
+.mcp .toggle i {
+  width: 40px;
+  height: 23px;
+}
+.mcp .toggle i:after {
+  height: 17px;
+  width: 17px;
+}
+.mcp .toggle[aria-checked="true"] i:after {
+  transform: translateX(17px);
+}
+.mcp .secondary,
+.mcp .perm-link {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.mcp .mcp-section,
+.mcp .mcp-files {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.mcp input {
+  background: #0e1115;
+  border: 1px solid #373e49;
+  border-radius: 8px;
+  padding: 8px 11px;
+  width: 104px;
+  font-variant-numeric: tabular-nums;
+}
+.mcp input[aria-invalid="true"] {
+  border-color: #e4a85d;
+}
+.mcp .perm-guide {
+  margin-top: 16px;
+}
+.mcp .panel > .perm-guide {
+  margin-top: 0;
+}
+.mcp h3 svg.lucide {
+  color: var(--accent);
+  width: 16px;
+}
+.mcp .perm-confirm {
+  background: #2a1f22;
+  padding: 12px 15px;
+  border-radius: 9px;
+  margin: 0;
+}
+.mcp .perm-confirm p {
+  color: #ffd5d3;
+  flex: 1;
+  min-width: 220px;
+}
+.mcp .mcp-fields,
+.mcp pre {
+  background: #0f1217;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 14px;
+  margin-top: 13px;
+}
+.mcp-fields > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 128px 1fr auto;
+  gap: 10px;
+  padding: 9px 0;
+}
+.mcp-fields > div + div {
+  border-top: 1px solid var(--line);
+}
+.mcp-fields > div > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: #bec6d3;
+}
+.mcp code,
+.mcp pre {
+  font-size: 12.5px;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.mcp pre {
+  padding: 12px;
+  white-space: pre-wrap;
+}
+.mcp details {
+  margin-top: 13px;
+}
+.mcp summary {
+  font-size: 13px;
+  color: #cad1dc;
+  cursor: pointer;
+}
+.mcp .mcp-files p,
+.mcp small {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+@media (max-width: 990px) {
+  .mcp-fields > div {
+    grid-template-columns: 110px 1fr auto;
+  }
+  .mcp-fields > div > span {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .mcp-fields code {
+    font-size: 12px;
+  }
+  .mcp .secondary {
+    padding: 0 10px;
+  }
+}
