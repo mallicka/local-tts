@@ -25,7 +25,7 @@ jobs:
       - if: runner.os == 'macOS'
         run: |
           app="src-tauri/target/release/bundle/macos/TTS Studio.app"
-          lipo "$app/Contents/MacOS/$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist")"
+          lipo "$app/Contents/MacOS/$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist")" -verify_arch arm64
           test -f "$app/Contents/Resources/sidecar/server.py"
           codesign --force --deep --sign - "$app"
           codesign --verify --deep --strict "$app"
